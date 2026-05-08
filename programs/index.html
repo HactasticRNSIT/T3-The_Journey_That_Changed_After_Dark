@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost GuardI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- App Shell -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orbits" aria-hidden="true"></div>
+
+  <main class="app" id="appRoot">
+    <!-- Landing -->
+    <section class="screen active" id="screen-landing" aria-labelledby="landing-title">
+      <div class="hero">
+        <header class="hero-header">
+          <div class="brand-badge" aria-hidden="true">
+            <span class="badge-dot"></span>
+            <span class="badge-text">SECURE NIGHT TRAVEL</span>
+          </div>
+          <h1 class="glow-title" id="landing-title">Ghost Guard</h1>
+          <p class="subtitle">AI route safety + emergency unresponsive detection simulation — hackathon demo</p>
+        </header>
+
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Plan Your Night Route</h2>
+            <p class="panel-hint">Choose your source & destination. We'll simulate a safest-path recommendation.</p>
+          </div>
+
+          <form id="routeForm" class="form" autocomplete="off">
+            <div class="field-row">
+              <label class="field">
+                <span class="label">Source</span>
+                <select id="sourceSelect" required>
+                  <option value="">Select source...</option>
+                  <option>Central Station</option>
+                  <option>Night Market</option>
+                  <option>University Gate</option>
+                  <option>Riverside Dock</option>
+                  <option>Old Town Plaza</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span class="label">Destination</span>
+                <select id="destinationSelect" required>
+                  <option value="">Select destination...</option>
+                  <option>Central Station</option>
+                  <option>Night Market</option>
+                  <option>University Gate</option>
+                  <option>Riverside Dock</option>
+                  <option>Old Town Plaza</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="cta-row">
+              <button class="btn primary" type="submit">
+                <span class="btn-glow" aria-hidden="true"></span>
+                <span class="btn-text">Find Safest Route</span>
+                <span class="btn-icon" aria-hidden="true">⟶</span>
+              </button>
+
+              <div class="micro-status" id="landingStatus" role="status" aria-live="polite"></div>
+            </div>
+          </form>
+
+          <div class="features">
+            <div class="feature-card">
+              <div class="feature-ic" aria-hidden="true">⧉</div>
+              <div>
+                <div class="feature-title">Safety Scoring</div>
+                <div class="feature-desc">Crowd density, lighting, crime-risk estimation.</div>
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-ic" aria-hidden="true">⟠</div>
+              <div>
+                <div class="feature-title">Live Monitoring</div>
+                <div class="feature-desc">Unresponsive simulation + user confirmation.</div>
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-ic" aria-hidden="true">⚡</div>
+              <div>
+                <div class="feature-title">Emergency Response</div>
+                <div class="feature-desc">Countdown → alert screen with animations.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="footer-note">
+          <span class="kbd">Tip</span>
+          <span>Click the route button to run the end-to-end flow.</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- AI Route Screen -->
+    <section class="screen" id="screen-route" aria-labelledby="route-title">
+      <header class="screen-header">
+        <div class="screen-header-left">
+          <div class="chip" aria-hidden="true">AI ROUTE ENGINE</div>
+          <h2 class="screen-title" id="route-title">Safest Route Simulation</h2>
+        </div>
+        <div class="screen-header-right">
+          <button class="btn ghost" id="backToLandingBtn" type="button">← New Trip</button>
+        </div>
+      </header>
+
+      <div class="route-layout">
+        <div class="map-card">
+          <div class="map-topbar">
+            <div class="map-title">
+              <span class="map-icon" aria-hidden="true">⌁</span>
+              <span>NightCity Live Map</span>
+            </div>
+            <div class="map-metrics">
+              <span class="metric" id="mapMetricETA">ETA: --</span>
+              <span class="metric" id="mapMetricDist">DIST: --</span>
+            </div>
+          </div>
+
+          <div class="map" role="img" aria-label="Futuristic map showing safest route and alternative dangerous route">
+            <svg class="map-svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="safeGrad" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#2bff8a" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#00c2ff" stop-opacity="0.9" />
+                </linearGradient>
+                <linearGradient id="dangerGrad" x1="0" x2="1" y1="1" y2="0">
+                  <stop offset="0%" stop-color="#ff3b6a" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#ff005d" stop-opacity="0.75" />
+                </linearGradient>
+                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="6" result="coloredBlur" />
+                  <feMerge>
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="2.5" />
+                </filter>
+              </defs>
+
+              <!-- grid dots -->
+              <g opacity="0.25">
+                <circle cx="80" cy="70" r="2" fill="#7b61ff" />
+                <circle cx="160" cy="130" r="2" fill="#59c7ff" />
+                <circle cx="240" cy="210" r="2" fill="#7b61ff" />
+                <circle cx="330" cy="160" r="2" fill="#59c7ff" />
+                <circle cx="420" cy="240" r="2" fill="#7b61ff" />
+                <circle cx="520" cy="160" r="2" fill="#59c7ff" />
+                <circle cx="610" cy="230" r="2" fill="#7b61ff" />
+                <circle cx="700" cy="310" r="2" fill="#59c7ff" />
+              </g>
+
+              <!-- safe route -->
+              <path id="safePath"
+                d="M 90 420 C 180 360, 210 330, 290 310 C 360 290, 360 240, 430 220 C 520 190, 560 220, 610 195 C 680 160, 690 120, 720 90"
+                stroke="url(#safeGrad)" stroke-width="10" fill="none" filter="url(#glow)" stroke-linecap="round" stroke-dasharray="8 12">
+                <animate attributeName="stroke-dashoffset" from="0" to="-200" dur="2.2s" repeatCount="indefinite" />
+              </path>
+              <path
+                d="M 90 420 C 180 360, 210 330, 290 310 C 360 290, 360 240, 430 220 C 520 190, 560 220, 610 195 C 680 160, 690 120, 720 90"
+                stroke="#2bff8a" stroke-width="2.5" fill="none" opacity="0.9" stroke-linecap="round" />
+
+              <!-- dangerous alternative -->
+              <path id="dangerPath"
+                d="M 110 430 C 160 420, 220 410, 270 370 C 340 310, 330 270, 390 250 C 460 230, 500 265, 540 235 C 610 180, 630 165, 690 120"
+                stroke="url(#dangerGrad)" stroke-width="10" fill="none" filter="url(#glow)" stroke-linecap="round" stroke-dasharray="10 12">
+                <animate attributeName="stroke-dashoffset" from="0" to="-220" dur="1.8s" repeatCount="indefinite" />
+              </path>
+              <path
+                d="M 110 430 C 160 420, 220 410, 270 370 C 340 310, 330 270, 390 250 C 460 230, 500 265, 540 235 C 610 180, 630 165, 690 120"
+                stroke="#ff3b6a" stroke-width="2.5" fill="none" opacity="0.85" stroke-linecap="round" />
+
+              <!-- nodes -->
+              <g>
+                <circle cx="90" cy="420" r="14" fill="#00c2ff" filter="url(#soft)" />
+                <circle cx="90" cy="420" r="5" fill="#00e5ff" />
+                <text x="105" y="425" fill="#9cf7ff" font-family="Orbitron, Inter, sans-serif" font-size="14">SOURCE</text>
+
+                <circle cx="720" cy="90" r="16" fill="#2bff8a" filter="url(#soft)" />
+                <circle cx="720" cy="90" r="6" fill="#2bff8a" />
+                <text x="610" y="70" fill="#b6ffdb" font-family="Orbitron, Inter, sans-serif" font-size="14">DEST</text>
+
+                <circle cx="540" cy="235" r="10" fill="#ff3b6a" opacity="0.65" />
+                <circle cx="540" cy="235" r="4" fill="#ff3b6a" />
+              </g>
+
+              <!-- moving traveler dot -->
+              <g id="travelerMarker">
+                <circle id="travelerDot" cx="90" cy="420" r="7" fill="#ffffff" />
+                <circle cx="90" cy="420" r="18" fill="#6a5cff" opacity="0.16" />
+              </g>
+            </svg>
+
+            <div class="map-legends" aria-hidden="true">
+              <div class="legend">
+                <span class="legend-swatch safe"></span>
+                <span>SAFE ROUTE</span>
+              </div>
+              <div class="legend">
+                <span class="legend-swatch danger"></span>
+                <span>DANGEROUS ALTERNATIVE</span>
+              </div>
+            </div>
+
+            <div class="map-scan" aria-hidden="true">
+              <div class="scan-line"></div>
+              <div class="scan-glow"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="stats-card">
+          <div class="stats-header">
+            <div class="stats-title">Safety Telemetry</div>
+            <div class="stats-sub">Estimated for your selected night route.</div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label">Safety Score</div>
+              <div class="stat-value" id="statSafetyScore">--</div>
+              <div class="bar">
+                <span class="bar-fill" id="barSafety"></span>
+              </div>
+              <div class="stat-note">Higher is safer.</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Crowd Density</div>
+              <div class="stat-value" id="statCrowd">--</div>
+              <div class="bar">
+                <span class="bar-fill alt" id="barCrowd"></span>
+              </div>
+              <div class="stat-note">People near route.</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Lighting Quality</div>
+              <div class="stat-value" id="statLighting">--</div>
+              <div class="bar">
+                <span class="bar-fill" id="barLighting"></span>
+              </div>
+              <div class="stat-note">Illumination level.</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Crime Risk</div>
+              <div class="stat-value" id="statCrime">--</div>
+              <div class="bar">
+                <span class="bar-fill danger" id="barCrime"></span>
+              </div>
+              <div class="stat-note">Risk estimate.</div>
+            </div>
+          </div>
+
+          <div class="ai-console">
+            <div class="console-top">
+              <span class="console-dot"></span>
+              <span class="console-dot"></span>
+              <span class="console-dot"></span>
+              <span class="console-title">AI RISK MODEL</span>
+            </div>
+            <div class="console-body" id="aiConsole">
+              <div class="console-line">Boot sequence: <span class="muted">completed</span></div>
+              <div class="console-line">Route scan: <span class="muted">pending</span></div>
+            </div>
+          </div>
+
+          <div class="route-actions">
+            <button class="btn primary" id="startMonitoringBtn" type="button">
+              <span class="btn-glow" aria-hidden="true"></span>
+              <span class="btn-text">Start Live Monitoring</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Safety Popup -->
+    <div class="modal" id="modal-safe" role="dialog" aria-modal="true" aria-labelledby="safe-title" hidden>
+      <div class="modal-backdrop" data-close="false"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-chip">LIVE CHECK-IN</div>
+          <h3 class="modal-title" id="safe-title">Are You Feeling Safe?</h3>
+          <p class="modal-sub">NightShield AI verifies traveler responsiveness.</p>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="btnYesSafe" type="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <span class="btn-text">YES</span>
+          </button>
+          <button class="btn danger" id="btnNoSafe" type="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <span class="btn-text">NO</span>
+          </button>
+        </div>
+        <div class="modal-footer" id="safeModalFooter"></div>
+      </div>
+    </div>
+
+    <!-- Emergency Monitoring Mode -->
+    <div class="modal" id="modal-emergency" role="dialog" aria-modal="true" aria-labelledby="emergency-title" hidden>
+      <div class="modal-backdrop"></div>
+      <div class="emergency-card">
+        <div class="emergency-header">
+          <div class="emergency-badge">EMERGENCY PRE-MODE</div>
+          <h3 class="emergency-title" id="emergency-title">Unresponsive Alert Countdown</h3>
+          <div class="emergency-sub">If no confirmation within time window, emergency alert will trigger automatically.</div>
+        </div>
+
+        <div class="countdown-wrap">
+          <div class="countdown-label">TIME REMAINING</div>
+          <div class="countdown" id="countdown">--:--</div>
+          <div class="emergency-ring" aria-hidden="true"></div>
+        </div>
+
+        <div class="emergency-actions">
+          <button class="btn emergency" id="btnSafeIAmSafe" type="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <span class="btn-text">I AM SAFE</span>
+          </button>
+          <div class="emergency-hint">Press to cancel emergency mode.</div>
+        </div>
+
+        <div class="emergency-log" id="emergencyLog" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- Emergency Alert Screen -->
+    <section class="screen" id="screen-alert" aria-labelledby="alert-title" hidden>
+      <header class="screen-header danger">
+        <div class="screen-header-left">
+          <div class="chip danger-chip">EMERGENCY RESPONSE</div>
+          <h2 class="screen-title" id="alert-title">EMERGENCY DETECTED</h2>
+        </div>
+        <div class="screen-header-right">
+          <button class="btn ghost" id="resetBtn" type="button">Reset Demo</button>
+        </div>
+      </header>
+
+      <div class="alert-layout">
+        <div class="alert-left">
+          <div class="alert-glow-panel">
+            <div class="alert-status">
+              <div class="alert-icon" aria-hidden="true">⛨</div>
+              <div>
+                <div class="alert-kicker">AI emergency response activated</div>
+                <div class="alert-main">Live Location Shared</div>
+              </div>
+            </div>
+
+            <div class="warning-animation" aria-hidden="true">
+              <div class="warning-pulse"></div>
+              <div class="warning-edges"></div>
+            </div>
+
+            <div class="alert-cards">
+              <div class="alert-card">
+                <div class="alert-card-title"><span aria-hidden="true">📍</span> GPS</div>
+                <div class="alert-card-body" id="alertGPS">--</div>
+              </div>
+              <div class="alert-card">
+                <div class="alert-card-title"><span aria-hidden="true">📞</span> Emergency Call</div>
+                <div class="alert-card-body" id="alertCall">Dialing...</div>
+              </div>
+              <div class="alert-card">
+                <div class="alert-card-title"><span aria-hidden="true">👥</span> Contacts</div>
+                <div class="alert-card-body" id="alertContacts">Alerting...</div>
+              </div>
+            </div>
+
+            <div class="alert-console">
+              <div class="console-top red">
+                <span class="console-dot"></span>
+                <span class="console-dot"></span>
+                <span class="console-dot"></span>
+                <span class="console-title">RESPONSE PIPELINE</span>
+              </div>
+              <div class="console-body" id="alertConsole">
+                <div class="console-line">Routing to nearest support: <span class="muted">pending</span></div>
+                <div class="console-line">Crowd-safety sweep: <span class="muted">pending</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-right">
+          <div class="signal-card">
+            <div class="signal-title">Threat Vector</div>
+            <div class="signal-value" id="threatVector">--</div>
+            <div class="signal-sub">High confidence unresponsiveness detected.</div>
+
+            <div class="signal-bars" aria-hidden="true">
+              <div class="sigbar"><span style="--p: 86%"></span></div>
+              <div class="sigbar"><span style="--p: 72%" class="alt"></span></div>
+              <div class="sigbar"><span style="--p: 61%" class="danger"></span></div>
+            </div>
+
+            <button class="btn ghost" id="backToRouteBtn" type="button">Back to Monitoring</button>
+          </div>
+
+          <div class="emergency-map-mini">
+            <div class="mini-top">SHARED LIVE POSITION</div>
+            <div class="mini-map" aria-hidden="true">
+              <div class="mini-grid"></div>
+              <div class="mini-target"></div>
+              <div class="mini-beam"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
+
